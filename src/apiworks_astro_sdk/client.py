@@ -1,5 +1,5 @@
 """
-Sync/async HTTP client for py-astro-cloud API.
+Sync/async HTTP client for ApiWorks API.
 All requests send headers: X-App-Id, X-App-Key.
 Returns strongly-typed ApiResp[T] for API endpoints.
 """
@@ -24,13 +24,18 @@ from .models import (
     BaziSummaryVO,
     DoublePointQry,
     DpTransitDateQry,
+    LiurenQry,
+    LiurenResultVo,
     MySignRespVo,
     NaksQry,
     NaksVo,
+    QimenQry,
+    QimenResultVo,
     RomanticCreateQry,
     ScopeQryReq,
     ScopeRespVo,
     SignCompatVo,
+    SignQry,
     SignVo,
     SinglePointQry,
     SpTransitDateQry,
@@ -196,21 +201,33 @@ class AstroCloudClient:
 
     # ----- Sign -----
 
-    def my_sign(self, uid: str) -> ApiResp[MySignRespVo]:
-        """POST /mySign/{uid} - My sign (sun sign) for user."""
-        return self._parse_resp(self._request("POST", f"/mySign/{uid}"), ApiResp[MySignRespVo])
+    def my_sign(self, uid: str, qry: SignQry) -> ApiResp[MySignRespVo]:
+        """POST /mySign/{uid} - My sign (requires birth point body)."""
+        return self._parse_resp(
+            self._request("POST", f"/mySign/{uid}", json=_json_body(qry)),
+            ApiResp[MySignRespVo],
+        )
 
-    def signs_list(self) -> ApiResp[List[SignVo]]:
-        """GET /signs - List all signs."""
-        return self._parse_resp(self._request("GET", "/signs"), ApiResp[List[SignVo]])
+    def signs_list(self, lang: Optional[str] = None) -> ApiResp[List[SignVo]]:
+        """GET /signs - List all signs. Optional lang query (zh-Hans/zh-Hant/en)."""
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(self._request("GET", "/signs", params=params), ApiResp[List[SignVo]])
 
-    def sign_info(self, sign_id: str) -> ApiResp[SignVo]:
-        """GET /signs/{sign_id} - Sign detail."""
-        return self._parse_resp(self._request("GET", f"/signs/{sign_id}"), ApiResp[SignVo])
+    def sign_info(self, sign_id: str, lang: Optional[str] = None) -> ApiResp[SignVo]:
+        """GET /signs/{sign_id} - Sign detail. Optional lang query."""
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            self._request("GET", f"/signs/{sign_id}", params=params),
+            ApiResp[SignVo],
+        )
 
-    def sign_compat(self, sign_id: str) -> ApiResp[Dict[str, List[SignCompatVo]]]:
-        """GET /signs/{sign_id}/compat - Sign compatibility."""
-        return self._parse_resp(self._request("GET", f"/signs/{sign_id}/compat"), ApiResp[Dict[str, List[SignCompatVo]]])
+    def sign_compat(self, sign_id: str, lang: Optional[str] = None) -> ApiResp[Dict[str, List[SignCompatVo]]]:
+        """GET /signs/{sign_id}/compat - Sign compatibility. Optional lang query."""
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            self._request("GET", f"/signs/{sign_id}/compat", params=params),
+            ApiResp[Dict[str, List[SignCompatVo]]],
+        )
 
     # ----- Scope -----
 
@@ -273,6 +290,16 @@ class AstroCloudClient:
     def bazi_summary(self, qry: BaziNatalQry) -> ApiResp[BaziSummaryVO]:
         """POST /bazi/summary - Bazi summary."""
         return self._parse_resp(self._request("POST", "/bazi/summary", json=_json_body(qry)), ApiResp[BaziSummaryVO])
+
+    # ----- Sanshi: Qimen / Liuren -----
+
+    def qimen(self, qry: QimenQry) -> ApiResp[QimenResultVo]:
+        """POST /qimen - 奇门遁甲排盘."""
+        return self._parse_resp(self._request("POST", "/qimen", json=_json_body(qry)), ApiResp[QimenResultVo])
+
+    def liuren(self, qry: LiurenQry) -> ApiResp[LiurenResultVo]:
+        """POST /liuren - 大六壬 / 金口诀排盘."""
+        return self._parse_resp(self._request("POST", "/liuren", json=_json_body(qry)), ApiResp[LiurenResultVo])
 
     # ----- Report -----
 
@@ -393,17 +420,29 @@ class AsyncAstroCloudClient(AstroCloudClient):
     async def chart_tmp_sec_limit(self, qry: DpTransitDateQry) -> ApiResp[AstroDataVo]:
         return self._parse_resp(await self._request("POST", "/chart/tmpSecLimit", json=_json_body(qry)), ApiResp[AstroDataVo])
 
-    async def my_sign(self, uid: str) -> ApiResp[MySignRespVo]:
-        return self._parse_resp(await self._request("POST", f"/mySign/{uid}"), ApiResp[MySignRespVo])
+    async def my_sign(self, uid: str, qry: SignQry) -> ApiResp[MySignRespVo]:
+        return self._parse_resp(
+            await self._request("POST", f"/mySign/{uid}", json=_json_body(qry)),
+            ApiResp[MySignRespVo],
+        )
 
-    async def signs_list(self) -> ApiResp[List[SignVo]]:
-        return self._parse_resp(await self._request("GET", "/signs"), ApiResp[List[SignVo]])
+    async def signs_list(self, lang: Optional[str] = None) -> ApiResp[List[SignVo]]:
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(await self._request("GET", "/signs", params=params), ApiResp[List[SignVo]])
 
-    async def sign_info(self, sign_id: str) -> ApiResp[SignVo]:
-        return self._parse_resp(await self._request("GET", f"/signs/{sign_id}"), ApiResp[SignVo])
+    async def sign_info(self, sign_id: str, lang: Optional[str] = None) -> ApiResp[SignVo]:
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            await self._request("GET", f"/signs/{sign_id}", params=params),
+            ApiResp[SignVo],
+        )
 
-    async def sign_compat(self, sign_id: str) -> ApiResp[Dict[str, List[SignCompatVo]]]:
-        return self._parse_resp(await self._request("GET", f"/signs/{sign_id}/compat"), ApiResp[Dict[str, List[SignCompatVo]]])
+    async def sign_compat(self, sign_id: str, lang: Optional[str] = None) -> ApiResp[Dict[str, List[SignCompatVo]]]:
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            await self._request("GET", f"/signs/{sign_id}/compat", params=params),
+            ApiResp[Dict[str, List[SignCompatVo]]],
+        )
 
     async def scope_day(self, uid: str, qry: ScopeQryReq) -> ApiResp[ScopeRespVo]:
         return self._parse_resp(await self._request("POST", f"/scope/day/{uid}", json=_json_body(qry)), ApiResp[ScopeRespVo])
@@ -443,6 +482,12 @@ class AsyncAstroCloudClient(AstroCloudClient):
 
     async def bazi_summary(self, qry: BaziNatalQry) -> ApiResp[BaziSummaryVO]:
         return self._parse_resp(await self._request("POST", "/bazi/summary", json=_json_body(qry)), ApiResp[BaziSummaryVO])
+
+    async def qimen(self, qry: QimenQry) -> ApiResp[QimenResultVo]:
+        return self._parse_resp(await self._request("POST", "/qimen", json=_json_body(qry)), ApiResp[QimenResultVo])
+
+    async def liuren(self, qry: LiurenQry) -> ApiResp[LiurenResultVo]:
+        return self._parse_resp(await self._request("POST", "/liuren", json=_json_body(qry)), ApiResp[LiurenResultVo])
 
     async def report_romantic(self, qry: RomanticCreateQry) -> ApiResp[AstroReportVo]:
         return self._parse_resp(await self._request("POST", "/report/romantic", json=_json_body(qry)), ApiResp[AstroReportVo])

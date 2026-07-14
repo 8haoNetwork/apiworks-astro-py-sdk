@@ -1,4 +1,4 @@
-"""Request/response models for py-astro-cloud API."""
+"""Request/response models for ApiWorks API."""
 from .common import ApiResp, TimeAndLocation
 from .requests import (
     BaziFlowQry,
@@ -7,10 +7,14 @@ from .requests import (
     ChartBaseQry,
     DoublePointQry,
     DpTransitDateQry,
+    LiurenQry,
     NaksBirthInfo,
     NaksQry,
+    QimenQry,
     RomanticCreateQry,
+    SanshiCalendarQry,
     ScopeQryReq,
+    SignQry,
     SinglePointQry,
     SpTransitDateQry,
     TogetherCreateQry,
@@ -28,14 +32,21 @@ from .responses import (
     BaziMatchVO,
     BaziNatalVO,
     BaziSummaryVO,
+    ImpactInfo,
     MySignRespVo,
     NaksVo,
+    ScopeInterpretVo,
     ScopeRespVo,
     SignCompatVo,
     SignVo,
     ZiweiChartVo,
     ZiweiDetailVo,
     ZiweiNatalVo,
+)
+from .sanshi_responses import (
+    JiuGongCellVo,
+    LiurenResultVo,
+    QimenResultVo,
 )
 
 __all__ = [
@@ -46,6 +57,7 @@ __all__ = [
     "DoublePointQry",
     "SpTransitDateQry",
     "DpTransitDateQry",
+    "SignQry",
     "ScopeQryReq",
     "ZiweiNatalQry",
     "ZiweiQry",
@@ -54,6 +66,9 @@ __all__ = [
     "BaziNatalQry",
     "BaziFlowQry",
     "BaziMatchQry",
+    "SanshiCalendarQry",
+    "QimenQry",
+    "LiurenQry",
     "RomanticCreateQry",
     "TogetherCreateQry",
     "WeeklyScopeCreateQry",
@@ -67,12 +82,17 @@ __all__ = [
     "BaziMatchVO",
     "BaziNatalVO",
     "BaziSummaryVO",
+    "ImpactInfo",
     "MySignRespVo",
     "NaksVo",
+    "ScopeInterpretVo",
     "ScopeRespVo",
     "SignCompatVo",
     "SignVo",
     "ZiweiChartVo",
     "ZiweiDetailVo",
     "ZiweiNatalVo",
+    "QimenResultVo",
+    "LiurenResultVo",
+    "JiuGongCellVo",
 ]

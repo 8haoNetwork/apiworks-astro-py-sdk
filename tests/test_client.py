@@ -15,6 +15,11 @@ from apiworks_astro_sdk import (
     NaksQry,
     NaksBirthInfo,
     ScopeRespVo,
+    SignQry,
+    QimenQry,
+    LiurenQry,
+    QimenResultVo,
+    LiurenResultVo,
 )
 from apiworks_astro_sdk.models import ApiResp
 
@@ -38,6 +43,7 @@ def test_single_point_qry_json():
     assert d["birth_dt"] == "1990-08-14 12:00:00"
     assert d["longitude"] == 116.4
     assert "bodies" in d
+    assert d["lang"] == "zh-Hans"
 
 
 def test_double_point_qry_json():
@@ -45,19 +51,32 @@ def test_double_point_qry_json():
         user_list=[
             TimeAndLocation(birth_dt="1990-08-14 12:00:00", tz=8, longitude=116.4, latitude=39.9),
             TimeAndLocation(birth_dt="2025-02-26 12:00:00", tz=8, longitude=116.4, latitude=39.9),
-        ]
+        ],
+        lang="en",
     )
     d = q.model_dump(mode="json")
     assert len(d["user_list"]) == 2
+    assert d["lang"] == "en"
 
 
 def test_scope_qry_req():
     q = ScopeQryReq(
         birth_point=TimeAndLocation(birth_dt="1990-01-01 12:00:00", tz=8, longitude=116.4, latitude=39.9),
         transit_point=TimeAndLocation(birth_dt="2025-02-26 12:00:00", tz=8, longitude=116.4, latitude=39.9),
+        lang="zh-Hant",
     )
     d = q.model_dump(mode="json")
     assert "birth_point" in d and "transit_point" in d
+    assert d["lang"] == "zh-Hant"
+
+
+def test_qimen_liuren_qry_json():
+    q = QimenQry(qry_dt="1999-10-17 21:00:00", tz=8, type="shijia", ju_method="chaibu")
+    d = q.model_dump(mode="json")
+    assert d["type"] == "shijia"
+    assert d["lang"] == "zh-Hans"
+    lq = LiurenQry(qry_dt="1999-10-17 21:00:00", type="daliuren", gui_method="tian")
+    assert lq.model_dump(mode="json")["gui_method"] == "tian"
 
 
 def test_client_headers():
@@ -150,3 +169,111 @@ async def test_async_chart_natal_returns_typed():
     assert resp.code == 0
     assert resp.data is not None
     assert isinstance(resp.data, AstroDataVo)
+
+
+def test_my_sign_sends_body():
+    """my_sign 应提交 SignQry 请求体。"""
+    fake_json = {
+        "code": 0,
+        "msg": None,
+        "data": {
+            "hidden_skill": "",
+            "matched_signs": "",
+            "luck_info": [],
+            "scope_prefer": "",
+            "scope_avoid": "",
+            "scope_summary": "",
+            "sign_explains": [],
+        },
+        "exe_time": 0.0,
+    }
+    with patch.object(AstroCloudClient, "_request", return_value=fake_json) as mock_req:
+        client = AstroCloudClient(app_id="a", app_key="k", base_url="http://test")
+        qry = SignQry(birth_dt="1990-08-14 12:00:00", tz=8, longitude=116.4, latitude=39.9, lang="en")
+        client.my_sign("u1", qry)
+    args, kwargs = mock_req.call_args
+    assert args[0] == "POST"
+    assert args[1] == "/mySign/u1"
+    assert kwargs["json"]["lang"] == "en"
+
+
+def test_qimen_returns_typed():
+    """qimen 应返回 ApiResp[QimenResultVo]。"""
+    fake_json = {
+        "code": 0,
+        "msg": None,
+        "data": {
+            "input_time": "1999-10-17 21:00:00",
+            "lunar": "己卯年九月初九亥时",
+            "pai_fa": {
+                "digest": "时家·拆补·转盘",
+                "qiju_type": "时家",
+                "ju_method": "拆补",
+                "pai_method": "转盘",
+            },
+            "type": "时家",
+            "ju_method": "拆补",
+            "pai_method": "转盘",
+            "jie_qi_prev": {"name": "寒露", "jiaojie_local": "1999-10-08 12:00:00"},
+            "jie_qi_next": {"name": "霜降", "jiaojie_local": "1999-10-24 00:00:00"},
+            "year_pillar": {"label": "己卯年", "kong_wang": "申酉"},
+            "month_pillar": {"label": "甲戌月", "kong_wang": "申酉"},
+            "day_pillar": {"label": "丁丑日", "kong_wang": "戌亥"},
+            "year_gan_zhi": "己卯",
+            "month_gan_zhi": "甲戌",
+            "day_gan_zhi": "丁丑",
+            "pan_variant": "shijia_chaibu",
+            "yin_yang": "yang",
+            "ju_display": "阳4局",
+            "solar_term": "寒露",
+            "jiu_gong": {},
+        },
+        "exe_time": 0.01,
+    }
+    with patch.object(AstroCloudClient, "_request", return_value=fake_json):
+        client = AstroCloudClient(app_id="a", app_key="k", base_url="http://test")
+        resp = client.qimen(QimenQry(qry_dt="1999-10-17 21:00:00", tz=8))
+    assert resp.code == 0
+    assert isinstance(resp.data, QimenResultVo)
+    assert resp.data.pan_variant == "shijia_chaibu"
+
+
+def test_liuren_returns_typed():
+    """liuren 应返回 ApiResp[LiurenResultVo]。"""
+    fake_json = {
+        "code": 0,
+        "msg": None,
+        "data": {
+            "input_time": "1999-10-17 21:00:00",
+            "lunar": "己卯年九月初九亥时",
+            "type": "大六壬",
+            "gui_method": "天贵",
+            "solar_term": "寒露",
+            "jie_qi_prev": {"name": "寒露", "jiaojie_local": "1999-10-08 12:00:00"},
+            "jie_qi_next": {"name": "霜降", "jiaojie_local": "1999-10-24 00:00:00"},
+            "year_pillar": {"label": "己卯年", "kong_wang": "申酉"},
+            "month_pillar": {"label": "甲戌月", "kong_wang": "申酉"},
+            "day_pillar": {"label": "丁丑日", "kong_wang": "戌亥"},
+            "hour_pillar": {"label": "辛亥时", "kong_wang": "寅卯"},
+            "year_gan_zhi": "己卯",
+            "month_gan_zhi": "甲戌",
+            "day_gan_zhi": "丁丑",
+            "shi_gan_zhi": "辛亥",
+            "yue_jiang": "寅",
+            "yue_jiang_name": "功曹",
+            "shi": "亥",
+            "tian_pan": {},
+            "di_pan": {},
+            "tian_jiang": {},
+            "tian_jiang_on_earth": {},
+            "si_ke": [],
+            "san_chuan": [],
+        },
+        "exe_time": 0.01,
+    }
+    with patch.object(AstroCloudClient, "_request", return_value=fake_json):
+        client = AstroCloudClient(app_id="a", app_key="k", base_url="http://test")
+        resp = client.liuren(LiurenQry(qry_dt="1999-10-17 21:00:00"))
+    assert resp.code == 0
+    assert isinstance(resp.data, LiurenResultVo)
+    assert resp.data.gui_method == "天贵"

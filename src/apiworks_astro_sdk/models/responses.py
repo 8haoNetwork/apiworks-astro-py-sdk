@@ -1,4 +1,4 @@
-"""Response VOs for py-astro-cloud API. Deserialization-only, aligned with server DTOs."""
+"""Response VOs for ApiWorks API. Deserialization-only, aligned with server DTOs."""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
@@ -12,6 +12,7 @@ class SignGuardian(BaseModel):
     planet_code: str = Field(..., description="行星代码")
     planet_en: str = Field(..., description="行星英文名")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     planet_font: str = Field(..., description="行星字体")
 
 
@@ -19,6 +20,7 @@ class SignPlanetArray(BaseModel):
     planet_code: str = Field(..., description="行星代码")
     planet_en: str = Field(..., description="行星英文名")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     longitude: float = Field(..., description="行星黄道经度")
     house_id: int = Field(..., description="行星所在宫位ID")
     speed: float = Field(..., description="行星速度")
@@ -26,16 +28,17 @@ class SignPlanetArray(BaseModel):
     deg: int = Field(..., description="度")
     min: int = Field(..., description="分")
     sec: int = Field(..., description="秒")
-    sign_id: int = Field(..., description="星座ID")
-    sign_en: str = Field(..., description="星座英文名")
-    sign_cn: str = Field(..., description="星座中文名")
-    sign_font: str = Field(..., description="星座字体")
+    sign_id: int = Field(..., description="星座ID（废弃，请用外层 ChartSignVo）")
+    sign_en: str = Field(..., description="星座英文名（废弃）")
+    sign_cn: str = Field(..., description="星座中文名（废弃）")
+    sign_font: str = Field(..., description="星座字体（废弃）")
 
 
 class ChartSignVo(BaseModel):
     sign_id: int = Field(..., description="星座ID")
     sign_en: str = Field(..., description="星座英文名")
     sign_cn: str = Field(..., description="星座中文名")
+    sign_name: str = Field("", description="星座本地化名称（随 lang）")
     sign_font: str = Field(..., description="星座字体")
     sign_attribute: List[str] = Field(default_factory=list, description="星座属性")
     sign_guardian: List[SignGuardian] = Field(default_factory=list, description="守护星列表")
@@ -46,6 +49,7 @@ class PlanetAllowDegree(BaseModel):
     planet_code: str = Field(..., description="对方行星代码")
     planet_en: str = Field(..., description="对方行星英文名")
     planet_cn: str = Field(..., description="对方行星中文名")
+    planet_name: str = Field("", description="对方行星本地化名称（随 lang）")
     planet_font: str = Field(..., description="对方行星字体")
     current_longitude: float = Field(..., description="对方行星当前黄道经度")
     asp_angle: int = Field(..., description="相位角度")
@@ -62,6 +66,7 @@ class PlanetSignInfo(BaseModel):
     sign_id: int = Field(..., description="星座ID")
     sign_en: str = Field(..., description="星座英文名")
     sign_cn: str = Field(..., description="星座中文名")
+    sign_name: str = Field("", description="星座本地化名称（随 lang）")
     sign_font: str = Field(..., description="星座字体")
 
 
@@ -70,6 +75,7 @@ class PlanetVo(BaseModel):
     planet_en: str = Field(..., description="行星英文名")
     planet_code: str = Field(..., description="行星代码")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     longitude: float = Field(..., description="行星黄道经度")
     house_id: int = Field(..., description="行星所在宫位ID")
     speed: float = Field(..., description="行星速度")
@@ -88,6 +94,7 @@ class HouseSignInfo(BaseModel):
     sign_id: int = Field(..., description="星座ID")
     sign_en: str = Field(..., description="星座英文名")
     sign_cn: str = Field(..., description="星座中文名")
+    sign_name: str = Field("", description="星座本地化名称（随 lang）")
     sign_font: str = Field(..., description="星座字体")
 
 
@@ -95,6 +102,7 @@ class MainPlanet(BaseModel):
     planet_code: str = Field(..., description="行星代码")
     planet_en: str = Field(..., description="行星英文名")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     planet_font: str = Field(..., description="行星字体")
 
 
@@ -106,6 +114,7 @@ class HousePlanetArray(BaseModel):
     planet_code: str = Field(..., description="行星代码")
     planet_en: str = Field(..., description="行星英文名")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     planet_font: str = Field(..., description="行星字体")
 
 
@@ -122,6 +131,7 @@ class AttributePlanet(BaseModel):
     planet_en: str = Field(..., description="行星英文名")
     planet_code: str = Field(..., description="行星代码")
     planet_cn: str = Field(..., description="行星中文名")
+    planet_name: str = Field("", description="行星本地化名称（随 lang）")
     longitude: float = Field(..., description="行星黄道经度")
     house_id: int = Field(..., description="行星所在宫位ID")
     speed: float = Field(..., description="行星速度")
@@ -132,6 +142,7 @@ class AttributePlanet(BaseModel):
     sign_id: int = Field(..., description="星座ID")
     sign_en: str = Field(..., description="星座英文名")
     sign_cn: str = Field(..., description="星座中文名")
+    sign_name: str = Field("", description="星座本地化名称（随 lang）")
     sign_font: str = Field(..., description="星座字体")
 
 
@@ -151,6 +162,8 @@ class CorpusVo(BaseModel):
     to_cn: str = Field(..., description="客体对象中文名")
     from_en: str = Field(..., description="主体对象英文名")
     to_en: str = Field(..., description="客体对象英文名")
+    from_name: str = Field("", description="主体对象本地化名称（随 lang）")
+    to_name: str = Field("", description="客体对象本地化名称（随 lang）")
     type: str = Field(..., description="语料类型")
     asp_angle: Optional[int] = None
     occurred_at_ts: Optional[int] = None
@@ -163,6 +176,37 @@ class CorpusVo(BaseModel):
     tip: Optional[str] = None
     title: str = Field(..., description="星象标题")
     content: str = Field(..., description="语料内容")
+
+
+class ImpactInfo(BaseModel):
+    """运势语料对维度的影响倾向。"""
+    key: str = Field(..., description="维度 key，如 love/study")
+    cn_name: str = Field(..., description="维度本地化名")
+    trend: str = Field(..., description="up | down")
+
+
+class ScopeInterpretVo(BaseModel):
+    """运势语料（含 impact_info）。"""
+    chartType: str = Field(..., description="星盘类型")
+    from_cn: str = Field(..., description="主体对象中文名")
+    to_cn: str = Field(..., description="客体对象中文名")
+    from_en: str = Field(..., description="主体对象英文名")
+    to_en: str = Field(..., description="客体对象英文名")
+    from_name: str = Field("", description="主体对象本地化名称（随 lang）")
+    to_name: str = Field("", description="客体对象本地化名称（随 lang）")
+    type: str = Field(..., description="语料类型")
+    in_out: Optional[str] = None
+    occurred_at_ts: Optional[int] = None
+    start_days: Optional[int] = None
+    start_days_desc: Optional[str] = None
+    remain_days: Optional[int] = None
+    remain_days_desc: Optional[str] = None
+    total_span_days: Optional[int] = None
+    jx_type: Optional[str] = None
+    tip: Optional[str] = None
+    title: str = Field(..., description="星象标题")
+    content: str = Field(..., description="语料内容")
+    impact_info: List[ImpactInfo] = Field(default_factory=list)
 
 
 class AstroDataVo(BaseModel):
@@ -416,7 +460,7 @@ class ScopeRespVo(BaseModel):
     luck_info: List[LuckInfoVo] = Field(default_factory=list)
     sign_info: Optional[SignScopeVo] = None
     comment: Optional[CommentVo] = None
-    corpus: List[CorpusVo] = Field(default_factory=list, description="运势语料")
+    corpus: List[ScopeInterpretVo] = Field(default_factory=list, description="运势语料")
 
 
 # ----- Report -----
@@ -500,6 +544,8 @@ class NaksInfo(BaseModel):
     idx: int = Field(..., description="星宿ID")
     name: str = Field(..., description="星宿名称")
     user_id: Optional[str] = None
+    tip: str = Field("", description="星宿短标签")
+    brief: str = Field("", description="星宿一句话简介")
 
 
 class NaksSection(BaseModel):

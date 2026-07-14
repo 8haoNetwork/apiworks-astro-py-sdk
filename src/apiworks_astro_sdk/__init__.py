@@ -1,8 +1,8 @@
 """
-apiworks-astro-py-sdk: Python SDK for py-astro-cloud API.
+apiworks-astro-py-sdk: Python SDK for ApiWorks API.
 
 Provides sync and async clients for astrology APIs: chart (natal/transit/comparison),
-ziwei, bazi, naks, scope, sign, event, and AI reports.
+ziwei, bazi, qimen, liuren, naks, scope, sign, event, and AI reports.
 """
 from .client import AstroCloudClient, AsyncAstroCloudClient
 from .models import (
@@ -14,35 +14,40 @@ from .models import (
     BaziMatchVO,
     BaziNatalVO,
     BaziSummaryVO,
+    DoublePointQry,
+    DpTransitDateQry,
+    LiurenQry,
+    LiurenResultVo,
     MySignRespVo,
+    NaksBirthInfo,
+    NaksQry,
     NaksVo,
+    QimenQry,
+    QimenResultVo,
+    RomanticCreateQry,
+    ScopeQryReq,
     ScopeRespVo,
     SignCompatVo,
+    SignQry,
     SignVo,
-    TimeAndLocation,
     SinglePointQry,
-    DoublePointQry,
     SpTransitDateQry,
-    DpTransitDateQry,
-    ScopeQryReq,
+    TimeAndLocation,
+    TogetherCreateQry,
+    WealthCreateQry,
+    WeeklyScopeCreateQry,
+    YearlyScopeCreateQry,
     ZiweiChartVo,
     ZiweiDetailVo,
     ZiweiNatalQry,
     ZiweiNatalVo,
     ZiweiQry,
-    NaksBirthInfo,
-    NaksQry,
     BaziNatalQry,
     BaziFlowQry,
     BaziMatchQry,
-    RomanticCreateQry,
-    TogetherCreateQry,
-    WeeklyScopeCreateQry,
-    YearlyScopeCreateQry,
-    WealthCreateQry,
 )
 
-__version__ = "0.1.0"
+__version__ = "1.1.0"
 __all__ = [
     "AstroCloudClient",
     "AsyncAstroCloudClient",
@@ -54,10 +59,15 @@ __all__ = [
     "BaziMatchVO",
     "BaziNatalVO",
     "BaziSummaryVO",
+    "LiurenQry",
+    "LiurenResultVo",
     "MySignRespVo",
     "NaksVo",
+    "QimenQry",
+    "QimenResultVo",
     "ScopeRespVo",
     "SignCompatVo",
+    "SignQry",
     "SignVo",
     "TimeAndLocation",
     "SinglePointQry",

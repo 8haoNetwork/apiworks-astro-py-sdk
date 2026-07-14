@@ -1,4 +1,4 @@
-"""Request models for py-astro-cloud API. Match server DTOs for easy JSON body."""
+"""Request models for ApiWorks API. Match server DTOs for easy JSON body."""
 from __future__ import annotations
 
 from typing import Any, Optional
@@ -7,11 +7,18 @@ from pydantic import BaseModel, Field
 
 from .common import TimeAndLocation
 
+# Supported app locales: zh-Hans (default) | zh-Hant | en
+DEFAULT_LANG = "zh-Hans"
+
 
 # ----- Chart: base options (simplified, server accepts more) -----
 
 class ChartBaseQry(BaseModel):
     """Base chart options. All optional with server defaults."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans（简体，默认）| zh-Hant（繁体）| en",
+    )
     bodies: list[str] = Field(
         default_factory=lambda: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "m"],
         description="Planet body codes",
@@ -53,10 +60,24 @@ class DpTransitDateQry(ChartBaseQry):
     transit_dt: str = Field(..., description="Transit datetime")
 
 
+# ----- Sign -----
+
+class SignQry(TimeAndLocation):
+    """My-sign query (birth point + lang)."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant | en，默认 zh-Hans",
+    )
+
+
 # ----- Scope -----
 
 class ScopeQryReq(BaseModel):
     """Scope query (day/week/month/year) and event/transit."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant | en，默认 zh-Hans",
+    )
     birth_point: TimeAndLocation = Field(..., description="Birth time and location")
     transit_point: TimeAndLocation = Field(..., description="Transit time and location")
 
@@ -65,6 +86,10 @@ class ScopeQryReq(BaseModel):
 
 class ZiweiNatalQry(BaseModel):
     """Ziwei natal chart request."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
     birth_dt: str = Field(..., description="Birth datetime, format: 1999-10-17 21:00:00")
     tz: int = Field(8, description="Timezone")
     gender: str = Field(..., description="male | female")
@@ -94,9 +119,12 @@ class NaksBirthInfo(BaseModel):
 
 class NaksQry(BaseModel):
     """Naks relations query."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
     birth_info: NaksBirthInfo = Field(..., description="User birth info")
     others_birth_info: list[NaksBirthInfo] = Field(default_factory=list, description="Others' birth info")
-    target_dt: Optional[str] = None
     is_solar_time: bool = False
     is_late_zi: bool = False
     niu_xiu_handle: str = Field("nvxiu", description="nvxiu | douxiu")
@@ -106,6 +134,10 @@ class NaksQry(BaseModel):
 
 class BaziNatalQry(BaseModel):
     """Bazi natal request."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
     birth_dt: str = Field(..., description="Birth datetime")
     tz: int = Field(8, description="Timezone")
     gender: str = Field(..., description="male | female")
@@ -113,6 +145,10 @@ class BaziNatalQry(BaseModel):
     latitude: Optional[float] = Field(39.91, description="Latitude")
     is_solar_time: bool = False
     is_late_zi: bool = False
+    ming_shen_gong_month_rule: str = Field(
+        "solar_term",
+        description="命身宫月支起算：solar_term（默认）| zhongqi",
+    )
 
 
 class BaziFlowQry(BaziNatalQry):
@@ -124,9 +160,66 @@ class BaziMatchQry(BaziNatalQry):
     """Bazi match (two persons)."""
     other_birth_dt: str = Field(..., description="Other's birth datetime")
     other_tz: int = Field(8, description="Other's timezone")
+    other_dst_auto: bool = Field(True, description="Other's auto DST (China)")
     other_gender: str = Field(..., description="Other's gender: male | female")
     other_longitude: float = Field(116.39, description="Other's longitude")
     other_latitude: float = Field(39.91, description="Other's latitude")
+
+
+# ----- Sanshi: Qimen / Liuren -----
+
+class SanshiCalendarQry(BaseModel):
+    """Shared calendar fields for Qimen / Liuren."""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
+    qry_dt: Optional[str] = Field(None, description="Query datetime, format: 1999-10-17 21:00:00")
+    tz: Optional[int] = Field(8, description="Timezone")
+    dst_auto: bool = Field(True, description="Auto DST (China)")
+    longitude: Optional[float] = Field(120.0, description="Longitude for solar time")
+    latitude: Optional[float] = Field(None, description="Latitude for solar time")
+    is_solar_time: bool = Field(False, description="Use true solar time")
+
+
+class QimenQry(SanshiCalendarQry):
+    """
+    奇门遁甲排盘请求。
+
+    type: shijia（时家，默认）| rijia（日家）| shanxiang（山向）
+    pai_method: zhuanpan | feipan
+    ju_method: 时家 chaibu/zhirun/maoshan/yinpan；日家 jinhan/traditional；山向 not_applicable
+    """
+    type: str = Field("shijia", description="shijia | rijia | shanxiang")
+    pai_method: str = Field("zhuanpan", description="zhuanpan | feipan")
+    feipan_style: str = Field(
+        "zhigui",
+        description="飞盘子流派（仅 feipan）：zhigui | yinpan | faqiao | mingfa | kuonang",
+    )
+    ju_method: Optional[str] = Field(
+        None,
+        description="定局方法，省略时按 type 默认",
+    )
+    with_liuren: Optional[bool] = Field(False, description="奇门穿壬（附六壬简数据）")
+    shan: Optional[str] = Field(None, description="兼容：坐山十二支拼音，如 zi")
+    shan_mount: Optional[str] = Field(None, description="坐山二十四山英文 code，如 gui")
+    yuan: Optional[str] = Field(None, description="三元：shang | zhong | xia")
+    tianqin_ji: Optional[str] = Field(
+        None,
+        description="天禽寄宫（山向+转盘）：kun2 | gen8 | seasonal",
+    )
+
+
+class LiurenQry(SanshiCalendarQry):
+    """
+    大六壬 / 金口诀排盘请求。
+
+    type: daliuren（默认）| jinkoujue
+    gui_method: tian（天贵，默认）| di（地贵）
+    """
+    type: str = Field("daliuren", description="daliuren | jinkoujue")
+    di_fen: Optional[str] = Field(None, description="金口诀地分：zi…hai")
+    gui_method: str = Field("tian", description="tian | di")
 
 
 # ----- Report -----

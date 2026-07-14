@@ -1,4 +1,4 @@
-"""Common response and base request models for py-astro-cloud API."""
+"""Common response and base request models for ApiWorks API."""
 from __future__ import annotations
 
 from typing import Any, Generic, Optional, TypeVar
