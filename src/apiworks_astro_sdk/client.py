@@ -31,6 +31,13 @@ from .models import (
     NaksVo,
     QimenQry,
     QimenResultVo,
+    QizhengChartVo,
+    QizhengComparisonQry,
+    QizhengComparisonVo,
+    QizhengNatalQry,
+    QizhengNatalVo,
+    QizhengQry,
+    QizhengSpiritStarCatalogVo,
     RomanticCreateQry,
     ScopeQryReq,
     ScopeRespVo,
@@ -301,6 +308,37 @@ class AstroCloudClient:
         """POST /liuren - 大六壬 / 金口诀排盘."""
         return self._parse_resp(self._request("POST", "/liuren", json=_json_body(qry)), ApiResp[LiurenResultVo])
 
+    # ----- Qizheng (七政四余 / 政余) -----
+
+    def zhengyu_natal(self, qry: QizhengNatalQry) -> ApiResp[QizhengNatalVo]:
+        """POST /zhengyu/natal - 七政四余本命盘."""
+        return self._parse_resp(
+            self._request("POST", "/zhengyu/natal", json=_json_body(qry)),
+            ApiResp[QizhengNatalVo],
+        )
+
+    def zhengyu_chart(self, qry: QizhengQry) -> ApiResp[QizhengChartVo]:
+        """POST /zhengyu/chart - 七政四余排盘（本命+行运）."""
+        return self._parse_resp(
+            self._request("POST", "/zhengyu/chart", json=_json_body(qry)),
+            ApiResp[QizhengChartVo],
+        )
+
+    def zhengyu_comparison(self, qry: QizhengComparisonQry) -> ApiResp[QizhengComparisonVo]:
+        """POST /zhengyu/comparison - 七政四余比较盘."""
+        return self._parse_resp(
+            self._request("POST", "/zhengyu/comparison", json=_json_body(qry)),
+            ApiResp[QizhengComparisonVo],
+        )
+
+    def zhengyu_spirit_stars_catalog(self, lang: Optional[str] = None) -> ApiResp[QizhengSpiritStarCatalogVo]:
+        """GET /zhengyu/spirit-stars/catalog - 神煞目录."""
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            self._request("GET", "/zhengyu/spirit-stars/catalog", params=params),
+            ApiResp[QizhengSpiritStarCatalogVo],
+        )
+
     # ----- Report -----
 
     def report_romantic(self, qry: RomanticCreateQry) -> ApiResp[AstroReportVo]:
@@ -488,6 +526,31 @@ class AsyncAstroCloudClient(AstroCloudClient):
 
     async def liuren(self, qry: LiurenQry) -> ApiResp[LiurenResultVo]:
         return self._parse_resp(await self._request("POST", "/liuren", json=_json_body(qry)), ApiResp[LiurenResultVo])
+
+    async def zhengyu_natal(self, qry: QizhengNatalQry) -> ApiResp[QizhengNatalVo]:
+        return self._parse_resp(
+            await self._request("POST", "/zhengyu/natal", json=_json_body(qry)),
+            ApiResp[QizhengNatalVo],
+        )
+
+    async def zhengyu_chart(self, qry: QizhengQry) -> ApiResp[QizhengChartVo]:
+        return self._parse_resp(
+            await self._request("POST", "/zhengyu/chart", json=_json_body(qry)),
+            ApiResp[QizhengChartVo],
+        )
+
+    async def zhengyu_comparison(self, qry: QizhengComparisonQry) -> ApiResp[QizhengComparisonVo]:
+        return self._parse_resp(
+            await self._request("POST", "/zhengyu/comparison", json=_json_body(qry)),
+            ApiResp[QizhengComparisonVo],
+        )
+
+    async def zhengyu_spirit_stars_catalog(self, lang: Optional[str] = None) -> ApiResp[QizhengSpiritStarCatalogVo]:
+        params = {"lang": lang} if lang else None
+        return self._parse_resp(
+            await self._request("GET", "/zhengyu/spirit-stars/catalog", params=params),
+            ApiResp[QizhengSpiritStarCatalogVo],
+        )
 
     async def report_romantic(self, qry: RomanticCreateQry) -> ApiResp[AstroReportVo]:
         return self._parse_resp(await self._request("POST", "/report/romantic", json=_json_body(qry)), ApiResp[AstroReportVo])

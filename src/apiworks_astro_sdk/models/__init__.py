@@ -11,6 +11,10 @@ from .requests import (
     NaksBirthInfo,
     NaksQry,
     QimenQry,
+    QizhengComparisonQry,
+    QizhengNatalQry,
+    QizhengPersonQry,
+    QizhengQry,
     RomanticCreateQry,
     SanshiCalendarQry,
     ScopeQryReq,
@@ -48,6 +52,12 @@ from .sanshi_responses import (
     LiurenResultVo,
     QimenResultVo,
 )
+from .qizheng_responses import (
+    QizhengChartVo,
+    QizhengComparisonVo,
+    QizhengNatalVo,
+    QizhengSpiritStarCatalogVo,
+)
 
 __all__ = [
     "ApiResp",
@@ -69,6 +79,10 @@ __all__ = [
     "SanshiCalendarQry",
     "QimenQry",
     "LiurenQry",
+    "QizhengPersonQry",
+    "QizhengNatalQry",
+    "QizhengQry",
+    "QizhengComparisonQry",
     "RomanticCreateQry",
     "TogetherCreateQry",
     "WeeklyScopeCreateQry",
@@ -95,4 +109,8 @@ __all__ = [
     "QimenResultVo",
     "LiurenResultVo",
     "JiuGongCellVo",
+    "QizhengNatalVo",
+    "QizhengChartVo",
+    "QizhengComparisonVo",
+    "QizhengSpiritStarCatalogVo",
 ]

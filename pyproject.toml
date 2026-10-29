@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "apiworks-astro-py-sdk"
-version = "1.1.0"
-description = "Python SDK for ApiWorks 星盘 API (www.apiworks.com)：星盘、八字、紫微、奇门、大六壬、星宿、运势、报告等"
+version = "1.2.0"
+description = "Python SDK for ApiWorks 星盘 API (www.apiworks.com)：星盘、八字、紫微、七政四余、奇门、大六壬、星宿、运势、报告等"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.9"
 authors = [{ name = "ApiWorks" }]
-keywords = ["astrology", "astro", "chart", "bazi", "ziwei", "qimen", "liuren", "naks", "sdk", "apiworks"]
+keywords = ["astrology", "astro", "chart", "bazi", "ziwei", "qizheng", "zhengyu", "qimen", "liuren", "naks", "sdk", "apiworks"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",

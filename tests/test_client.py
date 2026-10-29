@@ -20,6 +20,10 @@ from apiworks_astro_sdk import (
     LiurenQry,
     QimenResultVo,
     LiurenResultVo,
+    QizhengNatalQry,
+    QizhengQry,
+    QizhengComparisonQry,
+    QizhengPersonQry,
 )
 from apiworks_astro_sdk.models import ApiResp
 
@@ -77,6 +81,22 @@ def test_qimen_liuren_qry_json():
     assert d["lang"] == "zh-Hans"
     lq = LiurenQry(qry_dt="1999-10-17 21:00:00", type="daliuren", gui_method="tian")
     assert lq.model_dump(mode="json")["gui_method"] == "tian"
+
+
+def test_qizheng_qry_json():
+    q = QizhengNatalQry(birth_dt="1973-09-05 05:48:31", tz=8, gender="male")
+    d = q.model_dump(mode="json")
+    assert d["zodiac"] == "tropical"
+    assert d["xiu_ruler"] == "modern"
+    cq = QizhengQry(birth_dt="1973-09-05 05:48:31", tz=8, gender="male", target_dt="2026-08-28 12:00:00")
+    assert cq.model_dump(mode="json")["target_dt"] == "2026-08-28 12:00:00"
+    cmp_q = QizhengComparisonQry(
+        user_list=[
+            QizhengPersonQry(birth_dt="1973-09-05 05:48:31", tz=8, gender="male"),
+            QizhengPersonQry(birth_dt="2000-06-15 12:00:00", tz=8, gender="female"),
+        ]
+    )
+    assert len(cmp_q.model_dump(mode="json")["user_list"]) == 2
 
 
 def test_client_headers():
@@ -236,6 +256,19 @@ def test_qimen_returns_typed():
     assert resp.code == 0
     assert isinstance(resp.data, QimenResultVo)
     assert resp.data.pan_variant == "shijia_chaibu"
+
+
+def test_zhengyu_natal_sends_body():
+    """zhengyu_natal 应 POST /zhengyu/natal 并带上请求体。"""
+    fake_json = {"code": 1, "msg": "mocked", "data": None, "exe_time": 0.0}
+    with patch.object(AstroCloudClient, "_request", return_value=fake_json) as mock_req:
+        client = AstroCloudClient(app_id="a", app_key="k", base_url="http://test")
+        client.zhengyu_natal(QizhengNatalQry(birth_dt="1973-09-05 05:48:31", tz=8, gender="male"))
+    args, kwargs = mock_req.call_args
+    assert args[0] == "POST"
+    assert args[1] == "/zhengyu/natal"
+    assert kwargs["json"]["gender"] == "male"
+    assert kwargs["json"]["xiu_ruler"] == "modern"
 
 
 def test_liuren_returns_typed():

@@ -256,3 +256,54 @@ class WealthCreateQry(BaseModel):
     """Wealth report."""
     user_birth_point: TimeAndLocation = Field(..., description="User birth point")
     user_id: str = Field(..., description="User id for idempotency")
+
+
+# ----- Qizheng (七政四余 / 政余) -----
+
+class QizhengPersonQry(BaseModel):
+    """比较盘一方生辰。"""
+    birth_dt: str = Field(..., description="Birth datetime")
+    tz: int = Field(8, description="Timezone")
+    gender: str = Field(..., description="male | female")
+    longitude: Optional[float] = Field(116.39, description="Longitude")
+    latitude: Optional[float] = Field(39.91, description="Latitude")
+    dst_auto: bool = Field(True, description="Auto DST (China)")
+    is_solar_time: bool = False
+    is_late_zi: bool = False
+
+
+class QizhengNatalQry(BaseModel):
+    """七政四余本命盘请求。"""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
+    birth_dt: str = Field(..., description="Birth datetime")
+    tz: int = Field(8, description="Timezone")
+    gender: str = Field(..., description="male | female")
+    longitude: Optional[float] = Field(116.39, description="Longitude")
+    latitude: Optional[float] = Field(39.91, description="Latitude")
+    dst_auto: bool = Field(True, description="Auto DST (China)")
+    is_solar_time: bool = False
+    is_late_zi: bool = False
+    zodiac: str = Field("tropical", description="tropical | sidereal")
+    xiu_ruler: str = Field("modern", description="modern（今宿）| ancient（古宿）")
+
+
+class QizhengQry(QizhengNatalQry):
+    """七政四余排盘（本命 + 行运）。"""
+    target_dt: Optional[str] = Field(
+        None,
+        description="行运参照时刻；不传则当天 12:00:00",
+    )
+
+
+class QizhengComparisonQry(BaseModel):
+    """七政四余比较盘；user_list 长度必须为 2：[0]=A，[1]=B。"""
+    lang: str = Field(
+        default=DEFAULT_LANG,
+        description="语言：zh-Hans | zh-Hant，默认 zh-Hans",
+    )
+    user_list: list[QizhengPersonQry] = Field(..., min_length=2, max_length=2)
+    zodiac: str = Field("tropical", description="tropical | sidereal")
+    xiu_ruler: str = Field("modern", description="modern | ancient")

@@ -1,8 +1,8 @@
 """
-apiworks-astro-py-sdk: Python SDK for ApiWorks API.
+apiworks-astro-py-sdk: Python SDK for ApiWorks 星盘 API.
 
-Provides sync and async clients for astrology APIs: chart (natal/transit/comparison),
-ziwei, bazi, qimen, liuren, naks, scope, sign, event, and AI reports.
+Provides sync and async clients for astrology APIs: chart, ziwei, bazi, qimen,
+liuren, qizheng (zhengyu), naks, scope, sign, event, and AI reports.
 """
 from .client import AstroCloudClient, AsyncAstroCloudClient
 from .models import (
@@ -10,8 +10,11 @@ from .models import (
     AstroDataVo,
     AstroEventVo,
     AstroReportVo,
+    BaziFlowQry,
     BaziFlowVO,
+    BaziMatchQry,
     BaziMatchVO,
+    BaziNatalQry,
     BaziNatalVO,
     BaziSummaryVO,
     DoublePointQry,
@@ -24,6 +27,14 @@ from .models import (
     NaksVo,
     QimenQry,
     QimenResultVo,
+    QizhengChartVo,
+    QizhengComparisonQry,
+    QizhengComparisonVo,
+    QizhengNatalQry,
+    QizhengNatalVo,
+    QizhengPersonQry,
+    QizhengQry,
+    QizhengSpiritStarCatalogVo,
     RomanticCreateQry,
     ScopeQryReq,
     ScopeRespVo,
@@ -42,12 +53,9 @@ from .models import (
     ZiweiNatalQry,
     ZiweiNatalVo,
     ZiweiQry,
-    BaziNatalQry,
-    BaziFlowQry,
-    BaziMatchQry,
 )
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
     "AstroCloudClient",
     "AsyncAstroCloudClient",
@@ -65,6 +73,14 @@ __all__ = [
     "NaksVo",
     "QimenQry",
     "QimenResultVo",
+    "QizhengNatalQry",
+    "QizhengQry",
+    "QizhengPersonQry",
+    "QizhengComparisonQry",
+    "QizhengNatalVo",
+    "QizhengChartVo",
+    "QizhengComparisonVo",
+    "QizhengSpiritStarCatalogVo",
     "ScopeRespVo",
     "SignCompatVo",
     "SignQry",

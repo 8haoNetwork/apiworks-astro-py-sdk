@@ -1,6 +1,6 @@
 # apiworks-astro-py-sdk
 
-Python SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com)）。支持星盘、八字、紫微、奇门遁甲、大六壬、星宿、运势、AI 报告等能力（SDK v1.1.0）。
+Python SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com)）。支持星盘、八字、紫微、七政四余、奇门遁甲、大六壬、星宿、运势、AI 报告等能力（SDK v1.2.0）。
 
 ## 功能概览
 
@@ -9,6 +9,7 @@ Python SDK for ApiWorks 星盘 API（[www.apiworks.com](https://www.apiworks.com
 - **运势 (Scope)**：日/周/月/年运势
 - **星象事件 (Event)**：行运星象事件
 - **紫微斗数 (Ziwei)**：本命盘、排盘、含解读的排盘
+- **七政四余 (Zhengyu)**：本命盘、行运排盘、比较盘、神煞目录
 - **星宿 (Naks)**：27 星宿关系
 - **八字 (Bazi)**：命盘、流盘、合盘、总结
 - **三式 (Sanshi)**：奇门遁甲、大六壬 / 金口诀
@@ -155,6 +156,34 @@ if resp.code == 0 and resp.data:
     print(naks.natal_naks_info, naks.others_natal_relation)
 ```
 
+**七政四余：**
+
+```python
+from apiworks_astro_sdk import (
+    AstroCloudClient,
+    QizhengNatalQry,
+    QizhengQry,
+    QizhengComparisonQry,
+    QizhengPersonQry,
+)
+
+client = AstroCloudClient(app_id="...", app_key="...")
+
+natal = client.zhengyu_natal(QizhengNatalQry(
+    birth_dt="1973-09-05 05:48:31", tz=8, gender="male",
+))
+chart = client.zhengyu_chart(QizhengQry(
+    birth_dt="1973-09-05 05:48:31", tz=8, gender="male",
+    target_dt="2026-08-28 12:00:00",
+))
+cmp_ = client.zhengyu_comparison(QizhengComparisonQry(
+    user_list=[
+        QizhengPersonQry(birth_dt="1973-09-05 05:48:31", tz=8, gender="male"),
+        QizhengPersonQry(birth_dt="2000-06-15 12:00:00", tz=8, gender="female"),
+    ],
+))
+```
+
 **奇门遁甲 / 大六壬：**
 
 ```python
@@ -267,9 +296,10 @@ apiworks-astro-py-sdk/
 │       └── models/
 │           ├── __init__.py
 │           ├── common.py            # ApiResp, TimeAndLocation
-│           ├── requests.py          # 各类请求 DTO（含 lang / 奇门 / 六壬）
-│           ├── responses.py         # 响应 VO
-│           └── sanshi_responses.py  # 奇门 / 大六壬响应 VO
+│           ├── requests.py           # 各类请求 DTO（含 lang / 政余 / 奇门 / 六壬）
+│           ├── responses.py          # 响应 VO
+│           ├── qizheng_responses.py  # 七政四余响应 VO
+│           └── sanshi_responses.py   # 奇门 / 大六壬响应 VO
 └── tests/
 ```
 
